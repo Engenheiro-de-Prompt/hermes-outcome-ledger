@@ -416,8 +416,10 @@ class SelfAuditTests(unittest.TestCase):
                 summary=json.loads((work/'progress.json').read_text())
                 self.assertEqual(summary['state'],'blocked')
 
-    def test_resource_parser_thresholds_and_malformed_are_synthetic(self):
+    @patch('shutil.disk_usage')
+    def test_resource_parser_thresholds_and_malformed_are_synthetic(self, disk_usage):
         from types import SimpleNamespace
+        disk_usage.return_value=SimpleNamespace(free=1024*1024*1024)
         mem='MemAvailable: 3145728 kB\n'
         for output,expected in [('3200\n',True),('3199\n',False)]:
             with patch.object(audit.Path,'read_text',return_value=mem),patch.object(audit.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=output)):
@@ -427,6 +429,11 @@ class SelfAuditTests(unittest.TestCase):
         for output in ('','bad\n'):
             with patch.object(audit.Path,'read_text',return_value=mem),patch.object(audit.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout=output)),self.assertRaises((ValueError,IndexError)):
                 audit.resources_ok()
+        disk_usage.assert_called_with(audit.BASE)
+        for free,expected in ((512*1024*1024,True),(512*1024*1024-1,False)):
+            disk_usage.return_value=SimpleNamespace(free=free)
+            with patch.object(audit.Path,'read_text',return_value=mem),patch.object(audit.subprocess,'run',return_value=SimpleNamespace(returncode=0,stdout='3200\n')):
+                self.assertEqual(audit.resources_ok(),expected)
 
     def test_private_publication_and_source_hash_preserved(self):
         import hashlib
