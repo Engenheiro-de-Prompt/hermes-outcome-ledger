@@ -1,0 +1,3 @@
+# Synthetic test dependencies; no models, GPU libraries or credentials.
+-r requirements-timezones.txt
+jsonschema==4.26.0

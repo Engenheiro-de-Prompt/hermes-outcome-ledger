@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "expected_sources": ["principal-demo", "arquivo-demo-ausente"],
+  "sources": [
+    {
+      "id": "principal-demo",
+      "expected_parts": 3,
+      "parts": [
+        {
+          "index": 1,
+          "events": [
+            {"id": "u1", "session_id": "sessao-demo-1", "role": "user", "text": "Crie um relatório e confira se ele abre no navegador."},
+            {"id": "a1", "session_id": "sessao-demo-1", "role": "assistant", "text": "Vou gerar o arquivo; ainda não verifiquei a abertura."},
+            {"id": "t1", "session_id": "sessao-demo-1", "role": "tool", "text": "Arquivo criado. Nenhum navegador foi executado."}
+          ]
+        },
+        {
+          "index": 3,
+          "events": [
+            {"id": "a2", "session_id": "sessao-demo-2", "role": "assistant", "text": "O arquivo existe; a utilidade e a abertura seguem desconhecidas."},
+            {"id": "u2", "session_id": "sessao-demo-2", "role": "user", "text": "Retomando o relatório: ainda preciso verificar a abertura e incluir a conclusão."},
+            {"id": "t2", "session_id": "sessao-demo-2", "role": "tool", "text": "Tentativa de abertura falhou. Resultado final ainda não observado."}
+          ]
+        }
+      ]
+    }
+  ]
+}
